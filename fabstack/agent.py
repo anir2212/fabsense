@@ -41,9 +41,12 @@ class AnalyticsAgent:
                     "list(row_id) from fact_meter_readings "
                     "where flagged and building_id=? and metric=?", [building, metric]
                 ).fetchone()
+                known = connection.execute(
+                    "select 1 from fact_meter_readings where building_id=? and metric=? limit 1",
+                    [building, metric]).fetchone() is not None
                 return {"query_id": template_id, "building": building, "metric": metric,
                         "flagged_hours": row[0], "excess_units": float(row[1]),
-                        "row_ids": sorted(row[2] or [])}
+                        "known": known, "row_ids": sorted(row[2] or [])}
             raise ValueError("template_id is not allow-listed")
 
     def get_insight(self, insight_id: str) -> dict:
@@ -94,11 +97,17 @@ class AnalyticsAgent:
         if building:
             result = self.run_sql("building_meter_excess_v1",
                                   {"building": building.group().upper(), "metric": metric})
+            if not result["known"]:
+                return {"answer": f"There are no readings for {result['building']} "
+                                  f"{metric.replace('_', ' ')}.", "citations": []}
             sentence = (f"{result['building']} {metric.replace('_', ' ')} had "
                         f"{result['flagged_hours']} flagged hours and "
                         f"{result['excess_units']:.1f} excess units.")
         elif any(word in lower for word in ("top", "largest", "highest", "most")):
             result = self.run_sql("top_building_excess_v1", {"metric": metric})
+            if result["building"] is None:
+                return {"answer": f"No flagged {metric.replace('_', ' ')} readings to rank.",
+                        "citations": []}
             sentence = (f"{result['building']} had the largest flagged {metric.replace('_', ' ')} "
                         f"excess: {result['excess_units']:.1f} units.")
         else:
