@@ -10,7 +10,7 @@ An improvement in throughput is hard to trust if waiting time rises, the gauge i
 
 SECOM adds a different question: how well does a classifier trained on earlier recorded test points rank later in-house failures when only anonymous sensor columns are available? Its result is useful partly because it shows how model selection and a strict alert threshold can fail on a later slice.
 
-The FD001 study asks whether recent sensor history can estimate cycles left before a simulated engine fails. Fixed FD001-trained models were subsequently tested on FD003, FD004 and FD002, keeping those aircraft-simulation results separate from fab equipment claims.
+The FD001 study asks whether recent sensor history can estimate cycles left before a simulated engine fails. Fixed FD001-trained models were subsequently tested on FD003, FD004 and FD002. A later internal FD003 training-engine check compared the fixed XGBoost model fitted on FD001 versus FD003, keeping all these aircraft-simulation results separate from fab equipment claims.
 
 ## Current milestones
 
@@ -23,6 +23,7 @@ The FD001 study asks whether recent sensor history can estimate cycles left befo
 | Neural RUL check on FD003 | A protocol committed before evaluation, then one FD003 test of FD001-trained models (23 October): an MLP over windowed features won FD001 development but lost clearly on FD003 (49.63 vs 27.23 RMSE), and the XGBoost baseline also degraded | Why do both models overpredict remaining life near failure under the shift? No LSTM or CNN was tried |
 | Fixed-model transfer to FD004 | Under a separately committed protocol and pre-score archive-count correction, XGBoost reached 49.37-cycle RMSE and the five-seed MLP mean 87.24 on 248 test engines (1 November) | This subset belongs to the same simulator; no physical failure cause was established |
 | Fixed-model transfer to FD002 | Under another committed protocol, XGBoost reached 46.13-cycle RMSE and the five-seed MLP mean 84.20 on 259 test engines (2 November) | Chosen after FD003/FD004 were known; subset comparisons do not establish a failure mechanism or maintenance policy |
+| FD003 internal adaptation check | On 20 held-out FD003 training engines, fixed XGBoost fitted on FD003 reached 28.15-cycle RMSE versus 34.42 when fitted on FD001; paired engine-bootstrap difference −6.27 [−11.03, −1.81] (16 December) | Exploratory same-simulator training-engine holdout chosen after earlier official test results; no official test rescored or physical cause identified |
 
 ## Run locally
 
@@ -56,6 +57,8 @@ make cmapss-fd002-transfer
 `make cmapss-neural` follows [a protocol](docs/NEURAL_RUL_PROTOCOL.md) committed before any model saw FD003, a subset with one operating condition and two fault modes. It reuses the FD001 development split to compare the fixed XGBoost baseline with a scikit-learn MLP over flattened windows of recent sensor cycles (4 configurations × 5 seeds), then scores both once on FD003 and writes [its evidence file](evidence/cmapss_neural_fd003.json). The MLP was selected on development data (16.64 vs 20.77 RMSE), but on the 100 FD003 test engines it reached **49.63 ± 0.75 RMSE** over five seeds, against **27.23** for XGBoost and **49.80** for a constant. The paired bootstrap interval for the difference was +15.15 to +29.26 cycles. This is a negative result for the neural candidate under a fault-mode shift; the FD001 official test was not used again.
 
 `make cmapss-fd004-transfer` and `make cmapss-fd002-transfer` refit the fixed FD001-selected models on FD001 training engines and score the official FD004 and FD002 test endpoints without fitting on either target subset. The [FD004 protocol](docs/FD004_TRANSFER_PROTOCOL.md) has a [pre-score archive-count correction](docs/FD004_TRANSFER_PROTOCOL_V2.md); the [FD002 protocol](docs/FD002_TRANSFER_PROTOCOL.md) was committed separately. Saved aggregate results and near-failure slices are in [RESULTS.md](RESULTS.md). These are follow-ups within one simulator and do not identify a physical failure cause.
+
+The separate [FD003 adaptation protocol](docs/FD003_ADAPTATION_PROTOCOL.md) fixed an 80/20 split of FD003 training engines and the XGBoost settings before scoring. `.venv/bin/python -m fabstack.cmapss_fd003_adaptation` writes the [first aggregate result](evidence/cmapss_fd003_adaptation_first.json) and refuses to overwrite it. On four authored endpoints per held-out engine, the FD003-trained model met the protocol's `better` rule against the FD001-trained fit. Those endpoints differ from the earlier official FD003 test; the scores are not directly comparable, and no fault-mode attribution follows.
 
 ## Repository map
 

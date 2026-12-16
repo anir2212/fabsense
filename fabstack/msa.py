@@ -102,12 +102,12 @@ def crossed_anova(rows: list[Measurement]) -> dict:
 
 def workstation_report(rows: list[Measurement], lower: float = 8, upper: float = 12) -> dict:
     result = {}
-    for station in STATIONS:
+    for station, injected in STATIONS.items():
         subset = [row for row in rows if row.workstation == station]
         errors = np.array([row.measured - row.true_value for row in subset])
         truth = np.array([row.true_value for row in subset])
         slope = linregress(truth, errors)
-        result[station] = {"injected": STATIONS[station],
+        result[station] = {"injected": injected,
                            "anova": crossed_anova(subset),
                            "observed_bias": float(errors.mean()),
                            "bias_linearity_slope": float(slope.slope),
