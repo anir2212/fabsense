@@ -58,9 +58,9 @@ def run(repetitions: int = 20, output: Path = Path("runs/photo_grid.json")) -> d
                         target_y[key].append(result[key])
     surrogate = {}
     models = {}
-    for key in training_y:
+    for key, values in training_y.items():
         model = GradientBoostingRegressor(random_state=7, n_estimators=100, max_depth=3)
-        model.fit(training_x, training_y[key])
+        model.fit(training_x, values)
         predicted = model.predict(holdout_x)
         surrogate[key + "_holdout_seed_mae"] = float(mean_absolute_error(holdout_y[key], predicted))
         models[key] = model

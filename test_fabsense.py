@@ -1,5 +1,12 @@
 import unittest
-from fabsense import capability, gauge_rr, rul_baseline, simulate_train, utility_anomalies
+
+from fabsense import (
+    capability,
+    gauge_rr,
+    rul_baseline,
+    simulate_train,
+    utility_anomalies,
+)
 
 
 class FabTests(unittest.TestCase):

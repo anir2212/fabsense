@@ -1,6 +1,19 @@
 # Measured local results
 
-The SECOM section below uses attributed public UCI records; the C-MAPSS sections (FD001, and FD001-trained models tested on FD003, FD004 and FD002) use NASA's public **simulated turbofan** data. All later photo, MSA, facilities and question-router results use generated seeded data (`seed=7`) or authored development cases. None estimates performance on an external fab, aircraft fleet or building. Raw inputs and generated outputs are ignored by Git where stated; compact evidence is linked below.
+The SECOM section below uses attributed public UCI records; the C-MAPSS sections (FD001, FD001-trained models tested on FD003, FD004 and FD002, and an internal FD003 training-engine adaptation check) use NASA's public **simulated turbofan** data. All later photo, MSA, facilities and question-router results use generated seeded data (`seed=7`) or authored development cases. None estimates performance on an external fab, aircraft fleet or building. Raw inputs and generated outputs are ignored by Git where stated; compact evidence is linked below.
+
+## FD003 internal training-engine adaptation check, 16 December 2026
+
+The [frozen protocol](docs/FD003_ADAPTATION_PROTOCOL.md) was committed alone at `dd0f76f`, then its [checker](fabstack/cmapss_fd003_adaptation.py) and boundary tests at `9151da1`, before the first score. The [saved evidence](evidence/cmapss_fd003_adaptation_first.json) records both commits, the matching protocol hash, checked archive hash, exact engine IDs, scores and the comparison. The source tree had no uncommitted tracked changes when the run started. The same fixed 240-tree XGBoost settings and causal features were fitted separately on all 100 FD001 training engines and 80 of FD003's 100 training engines. The remaining 20 FD003 training engines contributed four authored pseudo-truncated endpoints each: **80 predictions**, with no engine overlap in the adapted fit. The earlier official FD003 test and its labels were not scored here.
+
+| Fixed XGBoost training source | RMSE, cycles | MAE | Bias (prediction − truth) | NASA score mean per endpoint |
+|---|---:|---:|---:|---:|
+| FD001 training engines (transfer) | **34.42** | 25.49 | +10.36 | 376.11 |
+| FD003 adaptation engines | **28.15** | 18.62 | +1.74 | 202.83 |
+
+The predeclared adapted-minus-transfer ΔRMSE was **−6.27 cycles**, with a 2,000-resample paired **engine** bootstrap interval of **[−11.03, −1.81]**. Its upper bound is below zero, so the protocol's reading is **better on this internal holdout**. At the 20 endpoints taken at 90% of each engine's life, transfer bias/RMSE was +17.84/26.36 cycles and adapted bias/RMSE was +4.15/8.41; among the 16 endpoints with true RUL 0–30, the corresponding values were +11.85/20.82 and +3.08/8.25. These slices are descriptive, not separate pass criteria.
+
+This study was chosen after seeing the earlier official FD003/FD004/FD002 outcomes. Its 20 held-out engines come from the same FD003 simulation source as the 80 adaptation engines; four endpoints on one engine are correlated, and the fitted models use different source subsets and engine counts. The interval holds the split and fitted models fixed and describes only resampling uncertainty over these held-out engines. The **34.42/28.15** values use authored training-engine endpoints and cannot be directly compared with the earlier **27.23** RMSE from one official test endpoint per engine. No fault-mode label, physical system, prospective maintenance threshold or causal mechanism was checked.
 
 ## FD001-trained models on C-MAPSS FD002, 2 November 2026
 

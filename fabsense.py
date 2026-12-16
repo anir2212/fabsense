@@ -1,7 +1,6 @@
 """Five small, reproducible manufacturing analytics modules on synthetic data."""
 import argparse
 import json
-import math
 import random
 from statistics import mean, median, stdev
 
