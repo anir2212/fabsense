@@ -2,6 +2,8 @@
 
 FabSense is a local workbench for an operations engineer who needs to inspect a result and the rows or assumptions behind it. It combines a photo-bay queue simulation, a gauge study, facility-meter anomaly checks and a restricted question interface over DuckDB. Those examples use seeded, generated data. Two separate public-data studies examine UCI SECOM yield records and NASA's simulated C-MAPSS turbofan trajectories.
 
+The question interface abstains with empty citations when a requested building and meter have no readings, or when there are no flagged readings to rank. A building with readings and no flags still reports zero. These are deterministic data-presence checks.
+
 ![Simulated photo-bay throughput tradeoff](figures/photo_tradeoff.png)
 
 ## Why this project
