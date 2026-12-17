@@ -1,5 +1,9 @@
 # Measured local results
 
+## Question-router empty-data guard, 17 December 2026
+
+An absent building previously produced a false zero and an empty flagged ranking named "None". The router now abstains in both cases with empty citations, while a present building with no flagged readings still reports zero. The new regression failed before the change; `make test` passed 56 tests in the local source environment after it. The 25 authored router answers and `make boundary-check` replayed unchanged. No model was fitted or scored again; the 23/23 supported and 2/2 unsupported development-case result below retains its original scope.
+
 The SECOM section below uses attributed public UCI records; the C-MAPSS sections (FD001, FD001-trained models tested on FD003, FD004 and FD002, and an internal FD003 training-engine adaptation check) use NASA's public **simulated turbofan** data. All later photo, MSA, facilities and question-router results use generated seeded data (`seed=7`) or authored development cases. None estimates performance on an external fab, aircraft fleet or building. Raw inputs and generated outputs are ignored by Git where stated; compact evidence is linked below.
 
 ## FD003 internal training-engine adaptation check, 16 December 2026
