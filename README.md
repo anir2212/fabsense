@@ -39,6 +39,8 @@ make all
 make test
 ```
 
+With only `requirements.txt`, `make test` skips the C-MAPSS tests that need XGBoost; install `requirements-secom.txt` to run them. The `Tests` GitHub workflow installs `requirements-secom.txt` under Python 3.12 and runs `pytest` and `make app-test` on every pull request and push to `main`.
+
 `make dashboard` opens the Streamlit view. The browser walkthrough and accessibility scan need `pip install -r requirements-browser.txt` and an installed Google Chrome; [results](RESULTS.md) records their latest evidence. Its separate engine tab reads the committed FD001 aggregate evidence without retraining or loading raw engine data; it labels the study as simulated. The [query catalog](warehouse/QUERY_CATALOG.md) lists supported questions, while [results](RESULTS.md) records the seeded runs.
 
 The optional public-data runs are independent of `make all`:
