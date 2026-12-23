@@ -60,7 +60,7 @@ def verify_insights(database: Path) -> dict:
     try:
         rows = connection.execute("select insight_id, row_ids_json, excess_units from fact_insights").fetchall()
         matched = 0
-        for insight_id, encoded, recorded in rows:
+        for _insight_id, encoded, recorded in rows:
             row_ids = json.loads(encoded)
             placeholders = ",".join("?" for _ in row_ids)
             count, excess = connection.execute(

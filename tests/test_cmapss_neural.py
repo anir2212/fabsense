@@ -112,6 +112,8 @@ def test_selection_rules_and_verdicts():
 
 def test_selection_uses_development_data_only(monkeypatch):
     """Changing every FD003 label and reading must leave the development stage unchanged."""
+    # The development stage fits the XGBoost baseline, which comes from requirements-secom.txt.
+    pytest.importorskip("xgboost", reason="needs requirements-secom.txt (XGBoost)")
     monkeypatch.setattr(cmapss_neural, "SAVED_FD001", cmapss_neural.Path("missing.json"))
     development = engine_frame([30 + unit % 7 for unit in range(100)], seed=1)
     calls = []

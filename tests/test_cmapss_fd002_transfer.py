@@ -4,6 +4,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
+# The transfer module imports XGBoost at load time; it comes from requirements-secom.txt.
+pytest.importorskip("xgboost", reason="needs requirements-secom.txt (XGBoost)")
+
 from fabstack import cmapss_fd002_transfer
 
 
